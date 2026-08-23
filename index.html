@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.json">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-html,body{height:100%;background:#fff;color:#000;font-family:-apple-system,"Noto Sans TC","Noto Sans CJK TC",sans-serif;-webkit-font-smoothing:none}
+html,body{height:100%;overflow:hidden;background:#fff;color:#000;font-family:-apple-system,"Noto Sans TC","Noto Sans CJK TC",sans-serif;-webkit-font-smoothing:none}
 body{display:flex;flex-direction:column;padding:4vmin;gap:3vmin}
 .top{display:flex;justify-content:space-between;align-items:flex-start}
 .date{font-size:4.5vmin;font-weight:500;letter-spacing:.05em}
@@ -14,7 +14,7 @@ body{display:flex;flex-direction:column;padding:4vmin;gap:3vmin}
 .wx .t{font-size:14vmin;font-weight:700;line-height:1}
 .wx .d{font-size:4.5vmin;margin-top:1vmin}
 .wx .r{font-size:3.5vmin;margin-top:.5vmin}
-.bar{display:flex;height:1vmin}.bar i{flex:1}.bar i:nth-child(1){background:#e60012}.bar i:nth-child(2){background:#ffd400}.bar i:nth-child(3){background:#00a652}.bar i:nth-child(4){background:#0066cc}
+.bar{display:flex;height:1vmin}.bar i{flex:1;display:block}.bar i:nth-child(1){background:#e60012}.bar i:nth-child(2){background:#ffd400}.bar i:nth-child(3){background:#00a652}.bar i:nth-child(4){background:#0066cc}
 .wx .t{color:var(--wc,#000)}
 .wx .d{color:#000}
 .mid{display:flex;gap:4vmin;flex:1}
@@ -27,7 +27,7 @@ body{display:flex;flex-direction:column;padding:4vmin;gap:3vmin}
 .cal td.sun,.cal th.sun{color:#e60012;font-weight:600}
 .cal td.sat,.cal th.sat{color:#0066cc;font-weight:600}
 .right{flex:1;display:flex;flex-direction:column;gap:2vmin;min-width:0}
-.photo{flex:1;border-radius:1vmin;min-height:38vmin;display:flex;align-items:center;justify-content:center;border:.4vmin dashed #999;color:#777;font-size:3.5vmin;text-align:center;overflow:hidden}
+.photo{flex:1 1 0;border-radius:1vmin;min-height:0;display:flex;align-items:center;justify-content:center;border:.4vmin dashed #999;color:#777;font-size:3.5vmin;text-align:center;overflow:hidden}
 .photo.has{border:0}
 .photo img{max-width:100%;max-height:100%;object-fit:contain}
 .quote{flex:0 0 auto;font-size:4vmin;line-height:1.4;border-left:1.2vmin solid #00a652;padding-left:2.5vmin}
