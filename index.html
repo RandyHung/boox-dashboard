@@ -14,7 +14,7 @@ body{display:flex;flex-direction:column;padding:4vmin;gap:3vmin}
 .wx .t{font-size:14vmin;font-weight:700;line-height:1}
 .wx .d{font-size:4.5vmin;margin-top:1vmin}
 .wx .r{font-size:3.5vmin;margin-top:.5vmin}
-hr{border:0;height:1vmin;background:linear-gradient(90deg,#e60012 0 25%,#ffd400 25% 50%,#00a652 50% 75%,#0066cc 75%)}
+.bar{display:flex;height:1vmin}.bar i{flex:1}.bar i:nth-child(1){background:#e60012}.bar i:nth-child(2){background:#ffd400}.bar i:nth-child(3){background:#00a652}.bar i:nth-child(4){background:#0066cc}
 .wx .t{color:var(--wc,#000)}
 .wx .d{color:#000}
 .mid{display:flex;gap:4vmin;flex:1}
@@ -40,7 +40,7 @@ hr{border:0;height:1vmin;background:linear-gradient(90deg,#e60012 0 25%,#ffd400 
   <div><div class="date" id="date"></div><div class="clock" id="clock"></div></div>
   <div class="wx"><div class="t" id="temp">--°</div><div class="d" id="desc">台南</div><div class="r" id="range"></div></div>
 </div>
-<hr>
+<div class="bar"><i></i><i></i><i></i><i></i></div>
 <div class="mid">
   <div class="cal"><h2 id="calh"></h2><table id="cal"></table></div>
   <div class="right"><label class="photo" id="photo"><span id="ph">點此選擇照片<br>（只存在本機，不上傳）</span><input type="file" accept="image/*" id="pf"></label><div class="quote"><div id="q"></div><div class="by" id="qb"></div></div></div>
