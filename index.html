@@ -23,7 +23,12 @@ hr{border:0;border-top:.6vmin solid #000}
 .cal th{font-weight:500;border-bottom:.3vmin solid #000}
 .cal td.today{background:#000;color:#fff;border-radius:50%;font-weight:700}
 .cal td.wk{color:#555}
-.quote{flex:1;display:flex;flex-direction:column;justify-content:center;font-size:5vmin;line-height:1.5}
+.right{flex:1;display:flex;flex-direction:column;gap:2vmin;min-width:0}
+.photo{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;border:.4vmin dashed #999;color:#777;font-size:3.5vmin;text-align:center;overflow:hidden}
+.photo.has{border:0}
+.photo img{max-width:100%;max-height:100%;object-fit:contain}
+.quote{flex:0 0 auto;font-size:4vmin;line-height:1.4}
+.photo input{display:none}
 .quote .by{font-size:3.5vmin;margin-top:2vmin;text-align:right;color:#333}
 .foot{font-size:2.8vmin;color:#555;display:flex;justify-content:space-between}
 @media (orientation:landscape){.clock{font-size:19vmin}.cal td,.cal th{width:6.5vmin;height:6vmin;font-size:3.6vmin}.quote{font-size:4.5vmin}}
@@ -35,7 +40,7 @@ hr{border:0;border-top:.6vmin solid #000}
 <hr>
 <div class="mid">
   <div class="cal"><h2 id="calh"></h2><table id="cal"></table></div>
-  <div class="quote"><div id="q"></div><div class="by" id="qb"></div></div>
+  <div class="right"><label class="photo" id="photo"><span id="ph">點此選擇照片<br>（只存在本機，不上傳）</span><input type="file" accept="image/*" id="pf"></label><div class="quote"><div id="q"></div><div class="by" id="qb"></div></div></div>
 </div>
 <div class="foot"><span id="sync"></span><span>Open-Meteo · 台南永康</span></div>
 <script>
@@ -72,6 +77,9 @@ async function wx(){try{
  range.textContent=`${Math.round(j.daily.temperature_2m_min[0])}° / ${Math.round(j.daily.temperature_2m_max[0])}° · 降雨 ${j.daily.precipitation_probability_max[0]}%`;
  const n=new Date();sync.textContent='天氣更新 '+pad(n.getHours())+':'+pad(n.getMinutes());
 }catch(e){sync.textContent='天氣離線';}}
+function showPhoto(d){if(!d)return;ph.innerHTML='';const i=new Image();i.src=d;ph.appendChild(i);photo.classList.add('has');}
+try{showPhoto(localStorage.getItem('photo'))}catch(e){}
+pf.onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');const k=Math.min(1,1600/Math.max(im.width,im.height));c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',.85);try{localStorage.setItem('photo',d)}catch(x){alert('照片太大存不下')}showPhoto(d);};im.src=r.result;};r.readAsDataURL(f);};
 tick();drawCal();quote();wx();
 setInterval(tick,15000);setInterval(()=>{drawCal();quote();},600000);setInterval(wx,1800000);
 setTimeout(()=>location.reload(),6*3600*1000);
