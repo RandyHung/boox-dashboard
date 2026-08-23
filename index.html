@@ -14,20 +14,23 @@ body{display:flex;flex-direction:column;padding:4vmin;gap:3vmin}
 .wx .t{font-size:14vmin;font-weight:700;line-height:1}
 .wx .d{font-size:4.5vmin;margin-top:1vmin}
 .wx .r{font-size:3.5vmin;margin-top:.5vmin}
-hr{border:0;border-top:.6vmin solid #000}
+hr{border:0;height:1vmin;background:linear-gradient(90deg,#e60012 0 25%,#ffd400 25% 50%,#00a652 50% 75%,#0066cc 75%)}
+.wx .t{color:var(--wc,#000)}
+.wx .d{color:#000}
 .mid{display:flex;gap:4vmin;flex:1}
 .cal{flex:0 0 auto}
 .cal h2{font-size:4.5vmin;font-weight:600;margin-bottom:1.5vmin}
 .cal table{border-collapse:collapse}
 .cal td,.cal th{width:7.5vmin;height:7.5vmin;text-align:center;font-size:4vmin}
 .cal th{font-weight:500;border-bottom:.3vmin solid #000}
-.cal td.today{background:#000;color:#fff;border-radius:50%;font-weight:700}
-.cal td.wk{color:#555}
+.cal td.today{color:#e60012;font-weight:900;box-shadow:inset 0 0 0 .6vmin #e60012;border-radius:50%}
+.cal td.sun,.cal th.sun{color:#e60012;font-weight:600}
+.cal td.sat,.cal th.sat{color:#0066cc;font-weight:600}
 .right{flex:1;display:flex;flex-direction:column;gap:2vmin;min-width:0}
-.photo{flex:1;min-height:38vmin;display:flex;align-items:center;justify-content:center;border:.4vmin dashed #999;color:#777;font-size:3.5vmin;text-align:center;overflow:hidden}
+.photo{flex:1;border-radius:1vmin;min-height:38vmin;display:flex;align-items:center;justify-content:center;border:.4vmin dashed #999;color:#777;font-size:3.5vmin;text-align:center;overflow:hidden}
 .photo.has{border:0}
 .photo img{max-width:100%;max-height:100%;object-fit:contain}
-.quote{flex:0 0 auto;font-size:4vmin;line-height:1.4}
+.quote{flex:0 0 auto;font-size:4vmin;line-height:1.4;border-left:1.2vmin solid #00a652;padding-left:2.5vmin}
 .photo input{display:none}
 .quote .by{font-size:3.5vmin;margin-top:2vmin;text-align:right;color:#333}
 .foot{font-size:2.8vmin;color:#555;display:flex;justify-content:space-between}
@@ -62,17 +65,17 @@ function tick(){const d=new Date();
 function drawCal(){const d=new Date(),y=d.getFullYear(),m=d.getMonth();
  calh.textContent=`${y} / ${m+1}`;
  const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
- let h='<tr>'+WD.map(w=>`<th>${w}</th>`).join('')+'</tr><tr>';
+ let h='<tr>'+WD.map((w,i)=>`<th class="${i==0?'sun':i==6?'sat':''}">${w}</th>`).join('')+'</tr><tr>';
  for(let i=0;i<first;i++)h+='<td></td>';
  for(let x=1;x<=days;x++){const dow=(first+x-1)%7;
-  h+=`<td class="${x===d.getDate()?'today':''} ${dow==0||dow==6?'wk':''}">${x}</td>`;
+  h+=`<td class="${x===d.getDate()?'today':''} ${dow==0?'sun':dow==6?'sat':''}">${x}</td>`;
   if(dow===6&&x<days)h+='</tr><tr>';}
  document.getElementById("cal").innerHTML=h+'</tr>';}
 function quote(){const d=new Date();const i=Math.floor(d.getTime()/36e5/6)%QUOTES.length;q.textContent='「'+QUOTES[i][0]+'」';qb.textContent=QUOTES[i][1]?'— '+QUOTES[i][1]:'';}
 async function wx(){try{
  const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=23.03&longitude=120.25&current=temperature_2m,weather_code,relative_humidity_2m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTaipei&forecast_days=1');
  const j=await r.json();
- temp.textContent=Math.round(j.current.temperature_2m)+'°';
+ temp.textContent=Math.round(j.current.temperature_2m)+'°';const c=j.current.weather_code;temp.style.setProperty('--wc',c<=1?'#e65c00':c<=3?'#555':c>=95?'#6a0dad':c>=51?'#0066cc':'#555');
  desc.textContent=(WX[j.current.weather_code]||'')+' · 濕度 '+j.current.relative_humidity_2m+'%';
  range.textContent=`${Math.round(j.daily.temperature_2m_min[0])}° / ${Math.round(j.daily.temperature_2m_max[0])}° · 降雨 ${j.daily.precipitation_probability_max[0]}%`;
  const n=new Date();sync.textContent='天氣更新 '+pad(n.getHours())+':'+pad(n.getMinutes());
