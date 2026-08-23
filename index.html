@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Desk Dashboard</title>
+<link rel="manifest" href="manifest.json">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:#fff;color:#000;font-family:-apple-system,"Noto Sans TC","Noto Sans CJK TC",sans-serif;-webkit-font-smoothing:none}
+body{display:flex;flex-direction:column;padding:4vmin;gap:3vmin}
+.top{display:flex;justify-content:space-between;align-items:flex-start}
+.date{font-size:4.5vmin;font-weight:500;letter-spacing:.05em}
+.clock{font-size:22vmin;font-weight:700;line-height:1;letter-spacing:-.02em}
+.wx{text-align:right}
+.wx .t{font-size:14vmin;font-weight:700;line-height:1}
+.wx .d{font-size:4.5vmin;margin-top:1vmin}
+.wx .r{font-size:3.5vmin;margin-top:.5vmin}
+hr{border:0;border-top:.6vmin solid #000}
+.mid{display:flex;gap:4vmin;flex:1}
+.cal{flex:0 0 auto}
+.cal h2{font-size:4.5vmin;font-weight:600;margin-bottom:1.5vmin}
+.cal table{border-collapse:collapse}
+.cal td,.cal th{width:7.5vmin;height:7.5vmin;text-align:center;font-size:4vmin}
+.cal th{font-weight:500;border-bottom:.3vmin solid #000}
+.cal td.today{background:#000;color:#fff;border-radius:50%;font-weight:700}
+.cal td.wk{color:#555}
+.quote{flex:1;display:flex;flex-direction:column;justify-content:center;font-size:5vmin;line-height:1.5}
+.quote .by{font-size:3.5vmin;margin-top:2vmin;text-align:right;color:#333}
+.foot{font-size:2.8vmin;color:#555;display:flex;justify-content:space-between}
+</style></head><body>
+<div class="top">
+  <div><div class="date" id="date"></div><div class="clock" id="clock"></div></div>
+  <div class="wx"><div class="t" id="temp">--°</div><div class="d" id="desc">台南</div><div class="r" id="range"></div></div>
+</div>
+<hr>
+<div class="mid">
+  <div class="cal"><h2 id="calh"></h2><table id="cal"></table></div>
+  <div class="quote"><div id="q"></div><div class="by" id="qb"></div></div>
+</div>
+<div class="foot"><span id="sync"></span><span>Open-Meteo · 台南永康</span></div>
+<script>
+const WX={0:'晴',1:'大致晴',2:'多雲',3:'陰',45:'霧',48:'霧',51:'毛毛雨',53:'毛毛雨',55:'毛毛雨',61:'小雨',63:'中雨',65:'大雨',80:'陣雨',81:'陣雨',82:'強陣雨',95:'雷雨',96:'雷雨',99:'雷雨'};
+const QUOTES=[
+['目標不是這一局贏過誰，是能一直玩下去。',''],
+['制度勝於個人：產出別人照著做就能延續的東西。',''],
+['沒有來源就留白。',''],
+['Nothing makes a man broad-minded like adversity.','Will Rogers'],
+['What gets measured gets managed — but not everything that counts can be counted.','W. E. Deming / Cameron'],
+['指標是航點，不是終點。',''],
+['Slow is smooth, smooth is fast.',''],
+['人是篩選與培育出來的。','']];
+const pad=n=>String(n).padStart(2,'0');
+const WD=['日','一','二','三','四','五','六'];
+function tick(){const d=new Date();
+ date.textContent=`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 星期${WD[d.getDay()]}`;
+ clock.textContent=`${pad(d.getHours())}:${pad(d.getMinutes())}`;}
+function drawCal(){const d=new Date(),y=d.getFullYear(),m=d.getMonth();
+ calh.textContent=`${y} / ${m+1}`;
+ const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
+ let h='<tr>'+WD.map(w=>`<th>${w}</th>`).join('')+'</tr><tr>';
+ for(let i=0;i<first;i++)h+='<td></td>';
+ for(let x=1;x<=days;x++){const dow=(first+x-1)%7;
+  h+=`<td class="${x===d.getDate()?'today':''} ${dow==0||dow==6?'wk':''}">${x}</td>`;
+  if(dow===6&&x<days)h+='</tr><tr>';}
+ document.getElementById("cal").innerHTML=h+'</tr>';}
+function quote(){const d=new Date();const i=Math.floor(d.getTime()/36e5/6)%QUOTES.length;q.textContent='「'+QUOTES[i][0]+'」';qb.textContent=QUOTES[i][1]?'— '+QUOTES[i][1]:'';}
+async function wx(){try{
+ const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=23.03&longitude=120.25&current=temperature_2m,weather_code,relative_humidity_2m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTaipei&forecast_days=1');
+ const j=await r.json();
+ temp.textContent=Math.round(j.current.temperature_2m)+'°';
+ desc.textContent=(WX[j.current.weather_code]||'')+' · 濕度 '+j.current.relative_humidity_2m+'%';
+ range.textContent=`${Math.round(j.daily.temperature_2m_min[0])}° / ${Math.round(j.daily.temperature_2m_max[0])}° · 降雨 ${j.daily.precipitation_probability_max[0]}%`;
+ const n=new Date();sync.textContent='天氣更新 '+pad(n.getHours())+':'+pad(n.getMinutes());
+}catch(e){sync.textContent='天氣離線';}}
+tick();drawCal();quote();wx();
+setInterval(tick,15000);setInterval(()=>{drawCal();quote();},600000);setInterval(wx,1800000);
+setTimeout(()=>location.reload(),6*3600*1000);
+</script></body></html>
